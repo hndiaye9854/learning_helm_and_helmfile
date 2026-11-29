@@ -178,7 +178,7 @@ helm_helmfile/
 - **Cluster local** : `kind` (Kubernetes dans Docker) : léger, rapide à recréer, identique sous Windows / macOS / Linux.
 - **Application** : Python 3 / Flask, une seule page, < 50 lignes de code.
 - **Outils** : Docker, `kubectl`, `helm` (Helm 4, version actuelle ; les commandes utilisées sont les mêmes qu'en Helm 3), `helmfile` + plugin `helm-diff`.
-- **Base de données** : PostgreSQL uniquement (règle du projet). Choix du chart à faire à l'étape 4 : un chart public activement maintenu (vérifier les conditions de distribution des images au moment de la préparation, celles du catalogue Bitnami ayant changé) ou, à défaut, un petit chart PostgreSQL maison.
+- **Base de données** : PostgreSQL uniquement (règle du projet), via un petit chart maison (`charts/postgresql`) basé sur l'image officielle `postgres`. Il ne dépend d'aucun éditeur tiers et fonctionne hors ligne une fois l'image chargée dans kind.
 - **Option confort pour les participants** : un `devcontainer` / GitHub Codespaces avec tous les outils préinstallés, pour qu'ils puissent suivre sans rien installer.
 
 ---

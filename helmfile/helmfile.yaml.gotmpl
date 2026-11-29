@@ -1,0 +1,42 @@
+# État désiré de toute la plateforme, pour chaque environnement.
+# Usage : helmfile -e dev apply   (ou -e prod)
+
+# 1. Les environnements et leurs valeurs propres.
+environments:
+  dev:
+    values:
+      - environnements/dev.yaml
+  prod:
+    values:
+      - environnements/prod.yaml
+
+# Le séparateur est obligatoire : les valeurs d'environnement ci-dessus doivent
+# être chargées avant de pouvoir être utilisées dans la suite du fichier.
+---
+
+# 2. Options appliquées à toutes les releases.
+helmDefaults:
+  # Attendre que les Pods soient prêts avant de considérer une release réussie.
+  wait: true
+  timeout: 180
+  createNamespace: true
+
+# 3. Les releases : quels charts installer, où, avec quelles valeurs.
+releases:
+  - name: postgresql
+    namespace: compteur-{{ .Environment.Name }}
+    chart: ../charts/postgresql
+    values:
+      - valeurs/postgresql.yaml.gotmpl
+
+  - name: compteur
+    namespace: compteur-{{ .Environment.Name }}
+    chart: ../charts/compteur
+    # L'application n'est déployée qu'une fois la base prête.
+    needs:
+      - compteur-{{ .Environment.Name }}/postgresql
+    values:
+      # Les valeurs d'environnement de l'étape 3, réutilisées telles quelles.
+      - ../charts/environnements/{{ .Environment.Name }}.yaml
+      # La connexion à la base, identique pour tous les environnements.
+      - valeurs/compteur.yaml

@@ -1,0 +1,62 @@
+# Un StatefulSet (et non un Deployment) : le Pod garde son identité et son
+# volume de données, même s'il est recréé.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "postgresql.nom" . }}
+  labels:
+    {{- include "postgresql.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "postgresql.nom" . }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "postgresql.selecteur" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "postgresql.selecteur" . | nindent 8 }}
+    spec:
+      containers:
+        - name: postgresql
+          image: "{{ .Values.image.depot }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.politique }}
+          ports:
+            - name: postgresql
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.base | quote }}
+            - name: POSTGRES_USER
+              value: {{ .Values.utilisateur | quote }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "postgresql.nom" . }}-identifiants
+                  key: mot-de-passe
+            # Sous-dossier du volume : évite les conflits avec les fichiers
+            # créés par le système de stockage à la racine du volume.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.ressources | nindent 12 }}
+          volumeMounts:
+            - name: donnees
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.stockage }}

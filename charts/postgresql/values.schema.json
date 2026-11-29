@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Valeurs du chart postgresql",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["image", "base", "utilisateur", "motDePasse", "stockage", "ressources"],
+  "properties": {
+    "global": {
+      "type": "object"
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["depot", "tag", "politique"],
+      "properties": {
+        "depot": { "type": "string", "minLength": 1 },
+        "tag": { "type": "string", "minLength": 1 },
+        "politique": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
+      }
+    },
+    "base": { "type": "string", "pattern": "^[A-Za-z0-9_]{1,63}$" },
+    "utilisateur": { "type": "string", "pattern": "^[A-Za-z0-9_]{1,63}$" },
+    "motDePasse": { "type": "string", "minLength": 12 },
+    "stockage": { "type": "string", "pattern": "^[0-9]+(Mi|Gi)$" },
+    "ressources": { "type": "object" }
+  }
+}

@@ -1,0 +1,9 @@
+# Chart PostgreSQL minimal, basé sur l'image officielle postgres.
+# Pensé pour les démos et le développement : une seule instance, sans
+# réplication ni sauvegarde. En production, préférer un opérateur dédié.
+apiVersion: v2
+name: postgresql
+description: Instance PostgreSQL unique pour le webinaire Helm et Helmfile
+type: application
+version: 0.1.0
+appVersion: "17"

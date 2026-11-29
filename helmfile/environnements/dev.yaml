@@ -1,0 +1,4 @@
+# Valeurs de l'environnement dev, utilisables dans les templates Helmfile
+# sous la forme {{ .Values.postgresql.stockage }}.
+postgresql:
+  stockage: 1Gi

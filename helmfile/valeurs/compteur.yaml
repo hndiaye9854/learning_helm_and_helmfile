@@ -1,0 +1,10 @@
+# Connexion de l'application à la base déployée par la release postgresql.
+# Le mot de passe est lu dans le Secret créé par cette release.
+base:
+  activee: true
+  hote: postgresql
+  nom: compteur
+  utilisateur: compteur
+  secret:
+    nom: postgresql-identifiants
+    cle: mot-de-passe

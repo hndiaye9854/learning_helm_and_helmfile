@@ -1,0 +1,25 @@
+# Valeurs par défaut du chart PostgreSQL.
+
+image:
+  depot: postgres
+  tag: "17-alpine"
+  politique: IfNotPresent
+
+# Base et utilisateur créés au premier démarrage.
+base: compteur
+utilisateur: compteur
+
+# Mot de passe de l'utilisateur. Volontairement vide : il doit être fourni au
+# déploiement (Helmfile le lit dans une variable d'environnement).
+# Il n'est pris en compte qu'à l'initialisation du volume de données.
+motDePasse: ""
+
+# Taille du volume de données.
+stockage: 1Gi
+
+ressources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

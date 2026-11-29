@@ -1,0 +1,181 @@
+# Étape 4 : Helmfile
+
+L'application a maintenant besoin d'une base PostgreSQL. Il y a donc **2 releases** (postgresql et compteur)
+à déployer dans **2 environnements** (dev et prod), dans le bon ordre et avec les bonnes valeurs.
+Helmfile décrit tout cela dans un seul fichier.
+
+## Contenu
+
+```
+helmfile/
+├── helmfile.yaml.gotmpl          # Environnements, options communes, releases
+├── environnements/
+│   ├── dev.yaml                  # Valeurs Helmfile propres à dev (taille du volume)
+│   └── prod.yaml                 # Valeurs Helmfile propres à prod
+└── valeurs/
+    ├── postgresql.yaml.gotmpl    # Valeurs du chart postgresql (mot de passe lu dans l'environnement)
+    └── compteur.yaml             # Connexion de l'application à la base
+
+charts/
+├── compteur/                     # Le chart de l'étape 3, inchangé
+├── environnements/               # Les valeurs dev et prod de l'étape 3, réutilisées
+└── postgresql/                   # Chart PostgreSQL minimal (image officielle postgres)
+```
+
+L'extension `.gotmpl` signale à Helmfile que le fichier contient des expressions de template
+(`{{ .Environment.Name }}`, `{{ requiredEnv ... }}`).
+
+## Ce que Helmfile apporte par rapport à l'étape 3
+
+| Avec Helm seul | Avec Helmfile |
+|---|---|
+| Une commande `helm upgrade --install` par release et par environnement | `helmfile -e dev apply` |
+| L'ordre de déploiement est à retenir | `needs` : compteur attend que postgresql soit prêt |
+| Les options (`-n`, `-f`, `--wait`...) sont à retaper à chaque fois | Écrites une fois dans le fichier, versionnées dans Git |
+| On ne voit pas ce qui va changer avant de l'appliquer | `helmfile diff` montre l'écart exact avec le cluster |
+| Supprimer un environnement complet demande plusieurs commandes | `helmfile -e dev destroy` |
+
+## Prérequis
+
+- Le cluster kind de l'étape 2, avec les images chargées :
+
+  ```bash
+  kind load docker-image compteur:1.0.0 --name webinaire
+  docker pull postgres:17-alpine
+  kind load docker-image postgres:17-alpine --name webinaire
+  ```
+
+- Helmfile et le plugin helm-diff (utilisé par `helmfile diff` et `helmfile apply`).
+- Aucune release de l'étape 3 encore installée :
+
+  ```bash
+  helm uninstall compteur -n compteur-dev
+  helm uninstall compteur -n compteur-prod
+  ```
+
+## Le mot de passe PostgreSQL
+
+Il n'est écrit dans **aucun fichier**. Helmfile le lit dans la variable d'environnement
+`POSTGRES_MOT_DE_PASSE` (12 caractères minimum, vérifiés par le schéma du chart).
+Si la variable est absente, Helmfile s'arrête avant tout déploiement.
+
+```bash
+# Git Bash
+export POSTGRES_MOT_DE_PASSE="<mot de passe de votre choix>"
+```
+
+```powershell
+# PowerShell
+$env:POSTGRES_MOT_DE_PASSE = "<mot de passe de votre choix>"
+```
+
+Le chart postgresql le range dans un Secret Kubernetes (`postgresql-identifiants`),
+que l'application lit à son tour.
+
+## Démo
+
+Toutes les commandes se lancent depuis le dossier `helmfile/`.
+
+### 1. Lire l'état désiré
+
+```bash
+cd helmfile
+helmfile -e dev list
+helmfile -e dev template
+```
+
+`template` affiche tous les manifests générés, pour les 2 releases, sans rien déployer.
+
+### 2. Déployer dev
+
+```bash
+helmfile -e dev apply
+helm list -n compteur-dev
+```
+
+Helmfile installe d'abord postgresql, attend qu'il soit prêt, puis installe compteur.
+Ouvrir http://localhost:8080 : le compteur de visites s'incrémente à chaque rafraîchissement.
+
+### 3. Modifier et voir le changement avant de l'appliquer
+
+Dans `charts/environnements/dev.yaml`, remplacer `couleur: vert` par `couleur: violet`, puis :
+
+```bash
+helmfile -e dev diff
+helmfile -e dev apply
+```
+
+`diff` montre uniquement la ligne `APP_COULEUR` et l'empreinte de configuration qui change.
+`apply` ne met à jour que la release concernée : postgresql n'est pas touché.
+
+### 4. Déployer prod avec le même fichier
+
+```bash
+helmfile -e prod apply
+```
+
+Ouvrir http://localhost:8081 : 3 réplicas, et le compteur reste cohérent quel que soit le Pod
+qui répond (ligne « Servi par »), car ils partagent la même base.
+
+### 5. Les données survivent au Pod
+
+```bash
+kubectl delete pod postgresql-0 -n compteur-prod
+kubectl get pods -n compteur-prod -w
+```
+
+Le StatefulSet recrée le Pod avec le même volume : le compteur reprend là où il en était.
+
+### 6. Supprimer un environnement
+
+```bash
+helmfile -e dev destroy
+```
+
+Les releases sont supprimées dans l'ordre inverse de `needs` : d'abord compteur, puis postgresql.
+
+**Attention** : le volume de données est conservé (comportement normal d'un StatefulSet, pour éviter
+toute perte accidentelle). Pour repartir de zéro, le supprimer explicitement :
+
+```bash
+kubectl delete pvc donnees-postgresql-0 -n compteur-dev
+```
+
+C'est aussi nécessaire pour changer de mot de passe : PostgreSQL ne lit `POSTGRES_PASSWORD`
+qu'à l'initialisation du volume.
+
+## `apply` ou `sync` ?
+
+| Commande | Comportement |
+|---|---|
+| `helmfile diff` | Affiche l'écart entre le fichier et le cluster, sans rien modifier |
+| `helmfile apply` | Calcule le diff, puis met à jour **uniquement** les releases qui ont changé |
+| `helmfile sync` | Lance `helm upgrade --install` sur **toutes** les releases, sans diff (ne nécessite pas helm-diff) |
+| `helmfile destroy` | Désinstalle toutes les releases de l'environnement |
+
+Pour un usage quotidien : toujours `diff`, puis `apply`.
+
+## Utiliser un chart public
+
+Ici, les deux charts sont locaux (`chart: ../charts/...`). Pour un chart publié, on déclare
+son dépôt une fois, puis on le référence par `<dépôt>/<chart>` avec une version figée :
+
+```yaml
+repositories:
+  - name: mon-depot
+    url: https://exemple.org/charts
+
+releases:
+  - name: ma-release
+    chart: mon-depot/mon-chart
+    version: 1.2.3
+```
+
+Le chart PostgreSQL est volontairement maison : il repose sur l'image officielle `postgres`,
+sans dépendre des conditions de distribution d'un éditeur tiers. Pour une base de production
+(réplication, sauvegardes), on utiliserait plutôt un opérateur PostgreSQL dédié.
+
+## Message à faire passer
+
+Helm sait déployer **une** application. Helmfile décrit **toute la plateforme**, pour chaque environnement,
+dans un fichier versionné : on lit l'état désiré, on vérifie l'écart avec `diff`, on applique avec `apply`.

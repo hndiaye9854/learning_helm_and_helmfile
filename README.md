@@ -10,6 +10,8 @@ Docker, puis Kubernetes, puis Helm, puis Helmfile.
 | `docs/` | Cadrage du webinaire |
 | `app/` | Étape 1 : application Flask et son `Dockerfile` |
 | `k8s/` | Étape 2 : cluster kind et manifests Kubernetes dev/prod |
+| `charts/` | Étapes 3 et 4 : charts Helm (application, PostgreSQL) et valeurs par environnement |
+| `helmfile/` | Étape 4 : déploiement de l'application et de PostgreSQL en dev et prod |
 
 ## Prérequis
 

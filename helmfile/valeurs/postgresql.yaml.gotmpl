@@ -1,0 +1,7 @@
+# Valeurs du chart postgresql, générées par Helmfile.
+# Le mot de passe est lu dans la variable d'environnement POSTGRES_MOT_DE_PASSE :
+# il n'est jamais écrit dans un fichier. Si elle est absente, Helmfile s'arrête.
+base: compteur
+utilisateur: compteur
+motDePasse: {{ requiredEnv "POSTGRES_MOT_DE_PASSE" | quote }}
+stockage: {{ .Values.postgresql.stockage }}
