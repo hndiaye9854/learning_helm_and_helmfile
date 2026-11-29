@@ -1,0 +1,16 @@
+# Le Service donne une adresse stable aux Pods et répartit le trafic entre eux.
+# Le type NodePort ouvre un port sur le nœud (30080, publié en 8080 par kind).
+apiVersion: v1
+kind: Service
+metadata:
+  name: compteur
+  namespace: compteur-dev
+spec:
+  type: NodePort
+  selector:
+    app: compteur
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080

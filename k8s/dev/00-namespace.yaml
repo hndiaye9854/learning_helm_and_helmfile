@@ -1,0 +1,5 @@
+# Un namespace isole les ressources d'un environnement.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: compteur-dev

@@ -9,6 +9,7 @@ Docker, puis Kubernetes, puis Helm, puis Helmfile.
 |---|---|
 | `docs/` | Cadrage du webinaire |
 | `app/` | Étape 1 : application Flask et son `Dockerfile` |
+| `k8s/` | Étape 2 : cluster kind et manifests Kubernetes dev/prod |
 
 ## Prérequis
 

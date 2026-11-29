@@ -1,0 +1,16 @@
+# Cluster local du webinaire : un seul nœud, suffisant pour les démos.
+# Les ports 30080 (dev) et 30081 (prod) du nœud sont publiés sur la machine
+# hôte en 8080 et 8081 : l'application est accessible dans le navigateur
+# sans commande supplémentaire.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: webinaire
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        listenAddress: "127.0.0.1"
+      - containerPort: 30081
+        hostPort: 8081
+        listenAddress: "127.0.0.1"

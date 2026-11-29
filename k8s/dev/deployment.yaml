@@ -1,0 +1,46 @@
+# Le Deployment décrit l'état désiré : quelle image, combien de copies (Pods).
+# Kubernetes recrée automatiquement un Pod qui s'arrête.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: compteur
+  namespace: compteur-dev
+  labels:
+    app: compteur
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: compteur
+  template:
+    metadata:
+      labels:
+        app: compteur
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: compteur
+          image: compteur:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: compteur-config
+          # Vivacité : si l'application ne répond plus, le conteneur est redémarré.
+          livenessProbe:
+            httpGet:
+              path: /sante
+              port: http
+          # Disponibilité : tant qu'elle échoue, le Pod ne reçoit pas de trafic.
+          readinessProbe:
+            httpGet:
+              path: /pret
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

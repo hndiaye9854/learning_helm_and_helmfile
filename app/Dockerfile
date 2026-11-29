@@ -12,9 +12,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Puis le code de l'application
 COPY . .
 
-# Ne jamais exécuter l'application en root
+# Ne jamais exécuter l'application en root.
+# L'identifiant est numérique pour que Kubernetes puisse vérifier
+# (runAsNonRoot) que l'utilisateur n'est pas root.
 RUN useradd --create-home --uid 10001 appli
-USER appli
+USER 10001
 
 # Port écouté par l'application
 EXPOSE 8080
