@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "compteur.nom" . }}
+  labels:
+    {{- include "compteur.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels:
+      {{- include "compteur.selecteur" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "compteur.selecteur" . | nindent 8 }}
+      annotations:
+        # Empreinte de la ConfigMap : si la configuration change, cette valeur
+        # change aussi et Kubernetes redémarre les Pods automatiquement.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: compteur
+          image: "{{ .Values.image.depot }}:{{ include "compteur.tag" . }}"
+          imagePullPolicy: {{ .Values.image.politique }}
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: {{ include "compteur.nom" . }}-config
+          {{- if .Values.base.activee }}
+          env:
+            - name: DB_MOT_DE_PASSE
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.base.secret.nom }}
+                  key: {{ .Values.base.secret.cle }}
+          {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /sante
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /pret
+              port: http
+          resources:
+            {{- toYaml .Values.ressources | nindent 12 }}

@@ -1,0 +1,9 @@
+# Carte d'identité du chart.
+apiVersion: v2
+name: compteur
+description: Application fil rouge du webinaire Helm et Helmfile
+type: application
+# Version du chart (le paquet) : à incrémenter à chaque modification du chart.
+version: 0.1.0
+# Version de l'application livrée par défaut (tag de l'image).
+appVersion: "1.0.0"

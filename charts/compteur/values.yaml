@@ -1,0 +1,45 @@
+# Valeurs par défaut du chart.
+# Chaque valeur peut être surchargée avec un fichier (-f) ou en ligne (--set).
+# Les valeurs autorisées sont décrites et validées par values.schema.json.
+
+# Nom de l'environnement affiché sur la page.
+environnement: local
+
+# Couleur de fond : bleu, vert, orange, rouge ou violet.
+couleur: bleu
+
+# Nombre de Pods.
+replicas: 1
+
+image:
+  depot: compteur
+  # Vide : on utilise appVersion du Chart.yaml.
+  tag: ""
+  politique: IfNotPresent
+
+service:
+  # ClusterIP (interne au cluster) ou NodePort (port ouvert sur le nœud).
+  type: ClusterIP
+  port: 80
+  # Utilisé seulement avec le type NodePort (30000 à 32767).
+  nodePort: null
+
+ressources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+# Connexion PostgreSQL pour le compteur de visites (désactivée par défaut).
+base:
+  activee: false
+  hote: ""
+  port: 5432
+  nom: compteur
+  utilisateur: compteur
+  # Le mot de passe n'est jamais écrit dans les valeurs : il est lu dans un
+  # Secret Kubernetes existant, créé en dehors du chart.
+  secret:
+    nom: ""
+    cle: mot-de-passe

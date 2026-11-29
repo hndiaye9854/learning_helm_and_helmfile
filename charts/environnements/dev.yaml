@@ -1,0 +1,7 @@
+# Valeurs propres à l'environnement dev.
+# Seules les différences avec charts/compteur/values.yaml sont écrites ici.
+environnement: dev
+couleur: vert
+service:
+  type: NodePort
+  nodePort: 30080

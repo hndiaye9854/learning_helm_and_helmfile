@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Valeurs du chart compteur",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["environnement", "couleur", "replicas", "image", "service", "ressources", "base"],
+  "properties": {
+    "global": {
+      "type": "object"
+    },
+    "environnement": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,20}$"
+    },
+    "couleur": {
+      "type": "string",
+      "enum": ["bleu", "vert", "orange", "rouge", "violet"]
+    },
+    "replicas": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["depot", "tag", "politique"],
+      "properties": {
+        "depot": { "type": "string", "minLength": 1 },
+        "tag": { "type": "string", "pattern": "^(\\d+\\.\\d+\\.\\d+)?$" },
+        "politique": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
+      }
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "port"],
+      "properties": {
+        "type": { "type": "string", "enum": ["ClusterIP", "NodePort"] },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "nodePort": {
+          "type": ["integer", "null"],
+          "minimum": 30000,
+          "maximum": 32767
+        }
+      }
+    },
+    "ressources": {
+      "type": "object"
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["activee"],
+      "properties": {
+        "activee": { "type": "boolean" },
+        "hote": { "type": "string", "pattern": "^[A-Za-z0-9.-]{0,253}$" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "nom": { "type": "string", "pattern": "^[A-Za-z0-9_]{1,63}$" },
+        "utilisateur": { "type": "string", "pattern": "^[A-Za-z0-9_]{1,63}$" },
+        "secret": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nom": { "type": "string" },
+            "cle": { "type": "string", "minLength": 1 }
+          }
+        }
+      },
+      "if": { "properties": { "activee": { "const": true } } },
+      "then": {
+        "properties": {
+          "hote": { "minLength": 1 },
+          "secret": { "properties": { "nom": { "minLength": 1 } } }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "compteur.nom" . }}-config
+  labels:
+    {{- include "compteur.labels" . | nindent 4 }}
+data:
+  APP_ENVIRONNEMENT: {{ .Values.environnement | quote }}
+  APP_VERSION: {{ include "compteur.tag" . | quote }}
+  APP_COULEUR: {{ .Values.couleur | quote }}
+  {{- if .Values.base.activee }}
+  DB_HOTE: {{ .Values.base.hote | quote }}
+  DB_PORT: {{ .Values.base.port | quote }}
+  DB_NOM: {{ .Values.base.nom | quote }}
+  DB_UTILISATEUR: {{ .Values.base.utilisateur | quote }}
+  {{- end }}
