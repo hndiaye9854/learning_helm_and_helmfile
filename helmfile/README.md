@@ -45,13 +45,46 @@ L'extension `.gotmpl` signale à Helmfile que le fichier contient des expression
   kind load docker-image postgres:17-alpine --name webinaire
   ```
 
-- Helmfile et le plugin helm-diff (utilisé par `helmfile diff` et `helmfile apply`).
+- Helmfile et le plugin helm-diff (utilisé par `helmfile diff` et `helmfile apply`), voir ci-dessous.
 - Aucune release de l'étape 3 encore installée :
 
   ```bash
   helm uninstall compteur -n compteur-dev
   helm uninstall compteur -n compteur-prod
   ```
+
+## Installer helm-diff avec Helm 4
+
+Helm 4 vérifie la signature des plugins avant de les installer. Il faut donc d'abord importer
+la clé publique du mainteneur de helm-diff et contrôler son empreinte
+(procédure décrite dans le README du projet helm-diff). Commandes en Git Bash :
+
+```bash
+curl -sL https://github.com/databus23.gpg | gpg --import
+gpg --list-keys --with-fingerprint EA17A2A206AFF8CD
+# Empreinte attendue : C564 5EF4 7482 257A 1F80 6D2B EA17 A2A2 06AF F8CD
+```
+
+Helm 4 lit un trousseau au format classique (`~/.gnupg/pubring.gpg`). S'il n'existe pas encore :
+
+```bash
+gpg --export EA17A2A206AFF8CD > ~/.gnupg/pubring.gpg
+```
+
+Puis télécharger l'archive **et** son fichier de signature `.prov`, en gardant leur nom d'origine, et installer :
+
+```bash
+VERSION=3.15.15
+curl -LO https://github.com/databus23/helm-diff/releases/download/v${VERSION}/diff-${VERSION}-windows-amd64.tgz
+curl -LO https://github.com/databus23/helm-diff/releases/download/v${VERSION}/diff-${VERSION}-windows-amd64.tgz.prov
+helm plugin install ./diff-${VERSION}-windows-amd64.tgz
+helm diff version
+```
+
+Helm affiche `Plugin Hash Verified` si la signature est valide.
+Sous Windows, si un message réclame `pwsh` (PowerShell 7) à la fin de l'installation,
+le plugin est malgré tout installé : `helm diff version` doit répondre.
+Sous Linux ou macOS, remplacer `windows-amd64` par `linux-amd64`, `macos-arm64`, etc.
 
 ## Le mot de passe PostgreSQL
 
