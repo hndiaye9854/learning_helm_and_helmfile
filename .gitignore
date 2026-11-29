@@ -11,3 +11,6 @@ __pycache__/
 .env
 .env.*
 !.env.exemple
+
+# Dépendances Node
+node_modules/

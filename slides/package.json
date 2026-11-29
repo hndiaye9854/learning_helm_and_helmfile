@@ -1,0 +1,11 @@
+{
+  "name": "slides-webinaire-helm-helmfile",
+  "private": true,
+  "description": "Génération de la présentation du webinaire Helm et Helmfile",
+  "scripts": {
+    "generer": "node generer.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}
