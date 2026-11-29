@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compteur | {{ configuration.environnement }}</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: {{ configuration.code_couleur }};
+      color: #1b1f24;
+    }
+    .carte {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 40px 56px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      min-width: 320px;
+    }
+    .environnement {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: {{ configuration.code_couleur }};
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .visites { font-size: 64px; font-weight: 800; margin: 24px 0 4px; }
+    .legende { color: #57606a; margin: 0 0 24px; }
+    dl { display: grid; grid-template-columns: auto auto; gap: 6px 16px; text-align: left; margin: 0; }
+    dt { color: #57606a; }
+    dd { margin: 0; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <main class="carte">
+    <span class="environnement">{{ configuration.environnement }}</span>
+    {% if visites is not none %}
+      <p class="visites">{{ visites }}</p>
+      <p class="legende">visites enregistrées dans PostgreSQL</p>
+    {% elif configuration.base %}
+      <p class="visites">?</p>
+      <p class="legende">base de données indisponible</p>
+    {% else %}
+      <p class="visites">&#8734;</p>
+      <p class="legende">compteur désactivé (aucune base configurée)</p>
+    {% endif %}
+    <dl>
+      <dt>Version</dt><dd>{{ configuration.version }}</dd>
+      <dt>Couleur</dt><dd>{{ configuration.couleur }}</dd>
+      <dt>Servi par</dt><dd>{{ conteneur }}</dd>
+    </dl>
+  </main>
+</body>
+</html>

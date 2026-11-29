@@ -1,0 +1,13 @@
+# Prompts : jamais versionnés
+AGENTS.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Variables d'environnement locales (secrets)
+.env
+.env.*
+!.env.exemple
