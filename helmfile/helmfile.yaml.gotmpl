@@ -5,10 +5,10 @@
 environments:
   dev:
     values:
-      - environnements/dev.yaml
+      - environnements/dev.yaml.gotmpl
   prod:
     values:
-      - environnements/prod.yaml
+      - environnements/prod.yaml.gotmpl
 
 # Le séparateur est obligatoire : les valeurs d'environnement ci-dessus doivent
 # être chargées avant de pouvoir être utilisées dans la suite du fichier.
@@ -25,12 +25,16 @@ helmDefaults:
 releases:
   - name: postgresql
     namespace: compteur-{{ .Environment.Name }}
+    # Le cluster cible est une valeur de l'environnement : dev et prod
+    # peuvent vivre sur deux clusters différents.
+    kubeContext: {{ .Values.contexte }}
     chart: ../charts/postgresql
     values:
       - valeurs/postgresql.yaml.gotmpl
 
   - name: compteur
     namespace: compteur-{{ .Environment.Name }}
+    kubeContext: {{ .Values.contexte }}
     chart: ../charts/compteur
     # L'application n'est déployée qu'une fois la base prête.
     needs:

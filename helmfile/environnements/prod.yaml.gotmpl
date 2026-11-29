@@ -1,4 +1,10 @@
 # Valeurs de l'environnement prod, utilisables dans les templates Helmfile
-# sous la forme {{ .Values.postgresql.stockage }}.
+# sous la forme .Values.postgresql.stockage (entre doubles accolades).
+
+# Cluster cible (contexte kubectl). Par défaut le cluster kind local du
+# webinaire ; la variable CONTEXTE_PROD permet de déployer la prod sur un
+# autre cluster, par exemple une machine du réseau local.
+contexte: {{ env "CONTEXTE_PROD" | default "kind-webinaire" }}
+
 postgresql:
   stockage: 2Gi

@@ -1,4 +1,9 @@
 # Valeurs de l'environnement dev, utilisables dans les templates Helmfile
-# sous la forme {{ .Values.postgresql.stockage }}.
+# sous la forme .Values.postgresql.stockage (entre doubles accolades).
+
+# Cluster cible (contexte kubectl). Par défaut le cluster kind local du
+# webinaire ; la variable CONTEXTE_DEV permet d'en viser un autre.
+contexte: {{ env "CONTEXTE_DEV" | default "kind-webinaire" }}
+
 postgresql:
   stockage: 1Gi

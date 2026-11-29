@@ -10,8 +10,8 @@ Helmfile décrit tout cela dans un seul fichier.
 helmfile/
 ├── helmfile.yaml.gotmpl          # Environnements, options communes, releases
 ├── environnements/
-│   ├── dev.yaml                  # Valeurs Helmfile propres à dev (taille du volume)
-│   └── prod.yaml                 # Valeurs Helmfile propres à prod
+│   ├── dev.yaml.gotmpl           # Valeurs Helmfile propres à dev (cluster cible, taille du volume)
+│   └── prod.yaml.gotmpl          # Valeurs Helmfile propres à prod
 └── valeurs/
     ├── postgresql.yaml.gotmpl    # Valeurs du chart postgresql (mot de passe lu dans l'environnement)
     └── compteur.yaml             # Connexion de l'application à la base
@@ -187,6 +187,81 @@ qu'à l'initialisation du volume.
 | `helmfile destroy` | Désinstalle toutes les releases de l'environnement |
 
 Pour un usage quotidien : toujours `diff`, puis `apply`.
+
+## Déployer la prod sur un autre cluster
+
+Chaque release porte un `kubeContext` (le contexte kubectl du cluster cible), lu dans les valeurs
+de l'environnement. Par défaut, dev et prod visent tous les deux le cluster local `kind-webinaire`.
+Deux variables d'environnement permettent d'en viser un autre, sans modifier aucun fichier :
+
+| Variable | Environnement | Défaut |
+|---|---|---|
+| `CONTEXTE_DEV` | dev | `kind-webinaire` |
+| `CONTEXTE_PROD` | prod | `kind-webinaire` |
+
+Exemple : la prod sur une machine Linux du réseau local, le dev sur son poste.
+
+### 1. Sur la machine distante : un cluster kind ouvert au réseau local
+
+Par défaut, kind n'écoute que sur `127.0.0.1`. On le fait écouter sur l'IP de la machine dans le réseau local :
+
+```yaml
+# kind-distant.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: distant
+networking:
+  apiServerAddress: "192.168.1.50"   # IP de la machine dans le réseau local
+  apiServerPort: 6443
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30081          # NodePort de la prod
+        hostPort: 8081
+        listenAddress: "0.0.0.0"
+```
+
+```bash
+kind create cluster --config kind-distant.yaml
+kind get kubeconfig --name distant > kind-distant.kubeconfig
+```
+
+### 2. Sur le poste : ajouter le contexte du cluster distant
+
+Copier `kind-distant.kubeconfig` sur le poste (`scp`), puis le fusionner avec le kubeconfig existant, après sauvegarde :
+
+```bash
+cp ~/.kube/config ~/.kube/config.sauvegarde
+KUBECONFIG=~/.kube/config:kind-distant.kubeconfig kubectl config view --flatten > /tmp/config
+mv /tmp/config ~/.kube/config
+kubectl --context kind-distant get nodes
+```
+
+Sous Windows (PowerShell), le séparateur de `KUBECONFIG` est `;` au lieu de `:`.
+
+### 3. Envoyer l'image de l'application sur la machine distante
+
+`kind load` doit être lancé sur la machine qui héberge le cluster :
+
+```bash
+docker save compteur:1.0.0 | ssh machine-distante docker load
+ssh machine-distante kind load docker-image compteur:1.0.0 --name distant
+```
+
+L'image `postgres:17-alpine` n'a pas besoin d'être chargée : le nœud la télécharge lui-même.
+(`kind load` échoue d'ailleurs sur cette image multi-architecture.)
+
+### 4. Déployer
+
+```bash
+helmfile -e dev apply                              # sur le poste
+CONTEXTE_PROD=kind-distant helmfile -e prod apply  # sur la machine distante
+```
+
+La prod est alors accessible sur `http://<IP de la machine>:8081`.
+
+**Sécurité** : le serveur d'API du cluster est joignable par tout le réseau local. À réserver à un réseau
+de confiance, jamais exposé sur internet. Avec un pare-feu, limiter le port 6443 au sous-réseau local.
 
 ## Utiliser un chart public
 
