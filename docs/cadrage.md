@@ -6,7 +6,7 @@
 
 | Sujet | Choix |
 |---|---|
-| Format des slides | Fichier PowerPoint `.pptx` dans `slides/` |
+| Format des slides | Présentation HTML, conservée hors du dépôt |
 | Application fil rouge | Python / Flask |
 | Cluster local | `kind` |
 
@@ -162,7 +162,6 @@ helm_helmfile/
 ├── docs/
 │   ├── cadrage.md          # Ce document
 │   └── antiseche.md        # Aide-mémoire des commandes (à distribuer)
-├── slides/                 # La présentation
 ├── app/                    # Étape 1 : code source + Dockerfile
 ├── k8s/                    # Étape 2 : manifests bruts
 ├── charts/

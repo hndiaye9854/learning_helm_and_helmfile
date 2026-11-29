@@ -8,7 +8,6 @@ Docker, puis Kubernetes, puis Helm, puis Helmfile.
 | Dossier | Contenu |
 |---|---|
 | `docs/` | Cadrage du webinaire |
-| `slides/` | Présentation PowerPoint et son script de génération |
 | `app/` | Étape 1 : application Flask et son `Dockerfile` |
 | `k8s/` | Étape 2 : cluster kind et manifests Kubernetes dev/prod |
 | `charts/` | Étapes 3 et 4 : charts Helm (application, PostgreSQL) et valeurs par environnement |
