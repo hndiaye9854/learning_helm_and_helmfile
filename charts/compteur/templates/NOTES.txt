@@ -10,7 +10,7 @@ Suivre le déploiement :
 {{- if and (eq .Values.service.type "NodePort") .Values.service.nodePort }}
 
 Accéder à l'application : port {{ .Values.service.nodePort }} du nœud
-(avec le cluster kind du webinaire : 30080 -> http://localhost:8080, 30081 -> http://localhost:8081).
+(avec le cluster kind du webinaire : 30080 -> http://localhost:8080, 30081 -> http://localhost:8081,  30082 -> http://localhost:8082).
 {{- else }}
 
 Accéder à l'application :

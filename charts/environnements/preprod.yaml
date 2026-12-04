@@ -1,0 +1,14 @@
+# Valeurs propres à l'environnement prod.
+# Seules les différences avec charts/compteur/values.yaml sont écrites ici.
+environnement: preprod
+couleur: violet
+replicas: 7
+service:
+  type: NodePort
+  nodePort: 30082
+ressources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

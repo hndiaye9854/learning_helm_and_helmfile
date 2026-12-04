@@ -6,6 +6,9 @@ environments:
   dev:
     values:
       - environnements/dev.yaml.gotmpl
+  preprod:
+    values:
+      - environnements/preprod.yaml.gotmpl
   prod:
     values:
       - environnements/prod.yaml.gotmpl
@@ -25,7 +28,7 @@ helmDefaults:
 releases:
   - name: postgresql
     namespace: compteur-{{ .Environment.Name }}
-    # Le cluster cible est une valeur de l'environnement : dev et prod
+    # Le cluster cible est une valeur de l'environnement : dev, preprod et prod
     # peuvent vivre sur deux clusters différents.
     kubeContext: {{ .Values.contexte }}
     chart: ../charts/postgresql

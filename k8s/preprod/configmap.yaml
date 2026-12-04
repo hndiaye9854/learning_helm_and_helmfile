@@ -1,0 +1,11 @@
+# La ConfigMap porte la configuration non sensible de l'application.
+# Elle est injectée dans le conteneur sous forme de variables d'environnement.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: compteur-config
+  namespace: compteur-preprod
+data:
+  APP_ENVIRONNEMENT: "preprod"
+  APP_VERSION: "1.0.0"
+  APP_COULEUR: "violet"
