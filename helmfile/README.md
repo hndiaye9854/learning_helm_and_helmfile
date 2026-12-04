@@ -37,12 +37,18 @@ L'extension `.gotmpl` signale à Helmfile que le fichier contient des expression
 
 ## Prérequis
 
-- Le cluster kind de l'étape 2, avec les images chargées :
+- Le cluster kind de l'étape 2, avec l'image de l'application chargée :
 
   ```bash
   kind load docker-image compteur:1.0.0 --name webinaire
-  docker pull postgres:17-alpine
-  kind load docker-image postgres:17-alpine --name webinaire
+  ```
+
+  L'image `postgres:17-alpine` ne se charge pas avec `kind load` (échec sur cette image
+  multi-architecture) : le nœud la télécharge lui-même au premier déploiement.
+  Pour éviter cette attente, on peut la télécharger à l'avance directement dans le nœud :
+
+  ```bash
+  docker exec webinaire-control-plane crictl pull docker.io/library/postgres:17-alpine
   ```
 
 - Helmfile et le plugin helm-diff (utilisé par `helmfile diff` et `helmfile apply`), voir ci-dessous.
